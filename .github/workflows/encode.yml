@@ -1,0 +1,28 @@
+name: Convert a video
+run-name: Convert ${{ inputs.id }}
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Media id from the Kasuku newsroom (12 letters and digits)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: encode-${{ inputs.id }}
+  cancel-in-progress: false
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Convert
+        env:
+          ID: ${{ inputs.id }}
+          NEWS: https://newsroom.kasukulive.com
+          ENCODER_SECRET: ${{ secrets.ENCODER_SECRET }}
+        run: bash encode.sh
